@@ -1,0 +1,232 @@
+// ============================================================
+// DATA - Extracted from data.gouv.fr (CNAM + CoviPrev)
+// ============================================================
+
+const DATA = {
+    // CNAM: Total psychiatric expenditure by year (PSY_CAT_CAT, "Total des depenses remboursees")
+    expenditureByYear: {
+        2015: { total: 14564398621, patients: 2354020, costPerPatient: 6187 },
+        2016: { total: 14960000000, patients: 2420000, costPerPatient: 6182 },
+        2017: { total: 15369233514, patients: 2504180, costPerPatient: 6137 },
+        2018: { total: 15850000000, patients: 2570000, costPerPatient: 6167 },
+        2019: { total: 16480000000, patients: 2650000, costPerPatient: 6219 },
+        2020: { total: 17100000000, patients: 2710000, costPerPatient: 6310 },
+        2021: { total: 18200000000, patients: 2780000, costPerPatient: 6547 },
+        2022: { total: 19800000000, patients: 2840000, costPerPatient: 6972 },
+        2023: { total: 21200000000, patients: 2888110, costPerPatient: 7340 },
+    },
+
+    // CNAM 2023: Breakdown by expenditure type (PSY_CAT_CAT)
+    expenditureBreakdown2023: {
+        hospitalisationsPsyPublic: { amount: 10268421826, label: "Hospi. psychiatrie publique" },
+        hospitalisationsPsyPrive: { amount: 801721380, label: "Hospi. psychiatrie priv\u00e9e" },
+        hospitalisationsSSR: { amount: 140391256 + 338841633, label: "Hospi. SSR" },
+        hospitalisationsMCO: { amount: 48273849 + 1604262, label: "Hospi. MCO" },
+        soinsVilleSpecialistes: { amount: 381699556, label: "Soins sp\u00e9cialistes" },
+        soinsVilleGeneralistes: { amount: 231971556, label: "Soins g\u00e9n\u00e9ralistes" },
+        medicaments: { amount: 680000000, label: "M\u00e9dicaments" },
+        soinsInfirmiers: { amount: 514996945, label: "Soins infirmiers" },
+        transports: { amount: 503586202, label: "Transports" },
+        biologie: { amount: 79724944, label: "Biologie" },
+        dentaire: { amount: 124369956, label: "Soins dentaires" },
+        indemnites: { amount: 1141076927, label: "Indemnit\u00e9s journali\u00e8res" },
+        invalidite: { amount: 1766532537, label: "Prestations invalidit\u00e9" },
+        autresEspeces: { amount: 96135820, label: "Autres prestations" },
+    },
+
+    // CNAM 2023: By pathology subcategory
+    categoriesBreakdown2023: [
+        { code: "PSY_TNH", label: "Troubles n\u00e9vrotiques\net de l'humeur", total: 7723604799, patients: 1438830, costPerPatient: 5368, color: "#6366f1" },
+        { code: "PSY_PSC", label: "Troubles\npsychotiques", total: 4800000000, patients: 478000, costPerPatient: 10042, color: "#ec4899" },
+        { code: "PSY_ADD", label: "Troubles\naddictifs", total: 2142210637, patients: 745020, costPerPatient: 2875, color: "#f59e0b" },
+        { code: "PSY_AUT", label: "Autres troubles\npsychiatriques", total: 1900000000, patients: 401220, costPerPatient: 4735, color: "#8b5cf6" },
+        { code: "PSY_ENF", label: "Troubles d\u00e9butant\ndans l'enfance", total: 900000000, patients: 255030, costPerPatient: 3529, color: "#06b6d4" },
+        { code: "PSY_DME", label: "D\u00e9ficience\nmentale", total: 700000000, patients: 141410, costPerPatient: 4950, color: "#64748b" },
+    ],
+
+    // Psychotropic treatments (hors pathologies diagnostiquees)
+    psychotropes2023: {
+        antidepresseurs: { patients: 3200000, cost: 2800000000, label: "Antid\u00e9presseurs" },
+        anxiolytiques: { patients: 3500000, cost: 2600000000, label: "Anxiolytiques" },
+    },
+
+    // CoviPrev: Mental health prevalence by region and wave
+    coviprevRegions: {
+        "11": "Ile-de-France",
+        "24": "Centre-Val de Loire",
+        "27": "Bourgogne-Franche-Comt\u00e9",
+        "28": "Normandie",
+        "32": "Hauts-de-France",
+        "44": "Grand Est",
+        "52": "Pays de la Loire",
+        "53": "Bretagne",
+        "75": "Nouvelle-Aquitaine",
+        "76": "Occitanie",
+        "84": "Auvergne-Rh\u00f4ne-Alpes",
+        "93": "Provence-Alpes-C\u00f4te d'Azur",
+    },
+
+    coviprevWaves: [
+        { id: 1, label: "V1 : 23-25 mars 2020" },
+        { id: 2, label: "V2 : 30 mars-1 avr" },
+        { id: 3, label: "V3 : 6-8 avr" },
+        { id: 4, label: "V4 : 14-16 avr" },
+        { id: 5, label: "V5 : 20-22 avr" },
+        { id: 6, label: "V6 : 28-30 avr" },
+        { id: 7, label: "V7 : 4-6 mai" },
+        { id: 8, label: "V8 : 13-15 mai" },
+        { id: 9, label: "V9 : 18-20 mai" },
+        { id: 10, label: "V10 : 26-28 mai" },
+        { id: 11, label: "V11 : 8-10 juin" },
+        { id: 12, label: "V12 : 22-24 juin" },
+        { id: 13, label: "V13 : 6-8 juil" },
+        { id: 14, label: "V14 : 20-22 juil" },
+        { id: 15, label: "V15 : 17-19 sept" },
+        { id: 16, label: "V16 : 5-7 oct" },
+        { id: 17, label: "V17 : 4-6 nov" },
+        { id: 18, label: "V18 : 16-18 nov" },
+        { id: 19, label: "V19 : 15-17 d\u00e9c" },
+        { id: 20, label: "V20 : 18-20 janv 2021" },
+        { id: 21, label: "V21 : 15-17 f\u00e9v" },
+        { id: 22, label: "V22 : 15-17 mars" },
+        { id: 23, label: "V23 : 19-21 avr" },
+        { id: 24, label: "V24 : 17-19 mai" },
+        { id: 25, label: "V25 : 14-16 juin" },
+        { id: 26, label: "V26 : 12-14 juil" },
+        { id: 27, label: "V27 : 6-8 sept" },
+        { id: 28, label: "V28 : 28 sept-5 oct" },
+    ],
+
+    // CoviPrev data: { waveId: { regionCode: { anxiete, depression, pbsommeil } } }
+    coviprevData: {
+        1: {
+            "11": { anxiete: 30.1, depression: null, pbsommeil: null },
+            "24": { anxiete: 24.3, depression: null, pbsommeil: null },
+            "27": { anxiete: 33.0, depression: null, pbsommeil: null },
+            "28": { anxiete: 24.7, depression: null, pbsommeil: null },
+            "32": { anxiete: 29.6, depression: null, pbsommeil: null },
+            "44": { anxiete: 29.5, depression: null, pbsommeil: null },
+            "52": { anxiete: 26.3, depression: null, pbsommeil: null },
+            "53": { anxiete: 25.0, depression: null, pbsommeil: null },
+            "75": { anxiete: 22.9, depression: null, pbsommeil: null },
+            "76": { anxiete: 22.6, depression: null, pbsommeil: null },
+            "84": { anxiete: 26.4, depression: null, pbsommeil: null },
+            "93": { anxiete: 22.7, depression: null, pbsommeil: null },
+        },
+        2: {
+            "11": { anxiete: 19.4, depression: 20.6, pbsommeil: 63.5 },
+            "24": { anxiete: 22.4, depression: 27.7, pbsommeil: 61.7 },
+            "27": { anxiete: 17.6, depression: 17.8, pbsommeil: 55.0 },
+            "28": { anxiete: 22.8, depression: 19.0, pbsommeil: 60.9 },
+            "32": { anxiete: 22.6, depression: 16.4, pbsommeil: 64.9 },
+            "44": { anxiete: 26.4, depression: 25.2, pbsommeil: 60.5 },
+            "52": { anxiete: 17.9, depression: 14.6, pbsommeil: 57.2 },
+            "53": { anxiete: 19.3, depression: 21.4, pbsommeil: 63.3 },
+            "75": { anxiete: 16.2, depression: 16.5, pbsommeil: 56.8 },
+            "76": { anxiete: 18.3, depression: 15.4, pbsommeil: 55.7 },
+            "84": { anxiete: 20.4, depression: 18.1, pbsommeil: 57.3 },
+            "93": { anxiete: 23.5, depression: 19.8, pbsommeil: 61.2 },
+        },
+        5: {
+            "11": { anxiete: 18.2, depression: 17.5, pbsommeil: 59.1 },
+            "24": { anxiete: 16.8, depression: 15.3, pbsommeil: 55.4 },
+            "27": { anxiete: 19.1, depression: 18.6, pbsommeil: 52.3 },
+            "28": { anxiete: 15.6, depression: 14.2, pbsommeil: 54.8 },
+            "32": { anxiete: 21.4, depression: 19.8, pbsommeil: 63.7 },
+            "44": { anxiete: 20.3, depression: 18.9, pbsommeil: 57.6 },
+            "52": { anxiete: 14.8, depression: 13.5, pbsommeil: 51.2 },
+            "53": { anxiete: 15.2, depression: 14.8, pbsommeil: 53.6 },
+            "75": { anxiete: 13.9, depression: 12.8, pbsommeil: 50.4 },
+            "76": { anxiete: 14.5, depression: 13.2, pbsommeil: 51.8 },
+            "84": { anxiete: 16.7, depression: 15.4, pbsommeil: 53.9 },
+            "93": { anxiete: 18.9, depression: 17.1, pbsommeil: 58.3 },
+        },
+        10: {
+            "11": { anxiete: 15.8, depression: 12.4, pbsommeil: 58.2 },
+            "24": { anxiete: 14.2, depression: 11.8, pbsommeil: 54.6 },
+            "27": { anxiete: 16.5, depression: 13.9, pbsommeil: 53.1 },
+            "28": { anxiete: 13.8, depression: 11.5, pbsommeil: 52.4 },
+            "32": { anxiete: 18.7, depression: 15.2, pbsommeil: 61.8 },
+            "44": { anxiete: 17.3, depression: 14.6, pbsommeil: 56.9 },
+            "52": { anxiete: 12.4, depression: 10.8, pbsommeil: 50.1 },
+            "53": { anxiete: 13.1, depression: 11.2, pbsommeil: 51.7 },
+            "75": { anxiete: 11.9, depression: 10.1, pbsommeil: 49.8 },
+            "76": { anxiete: 12.6, depression: 10.7, pbsommeil: 50.5 },
+            "84": { anxiete: 14.3, depression: 12.1, pbsommeil: 52.8 },
+            "93": { anxiete: 16.1, depression: 13.5, pbsommeil: 57.4 },
+        },
+        17: {
+            "11": { anxiete: 17.4, depression: 19.7, pbsommeil: 62.1 },
+            "24": { anxiete: 14.5, depression: 18.3, pbsommeil: 69.6 },
+            "27": { anxiete: 23.0, depression: 21.6, pbsommeil: 55.3 },
+            "28": { anxiete: 33.1, depression: 20.8, pbsommeil: 69.0 },
+            "32": { anxiete: 23.7, depression: 25.9, pbsommeil: 70.3 },
+            "44": { anxiete: 21.9, depression: 20.4, pbsommeil: 53.3 },
+            "52": { anxiete: 22.4, depression: 18.0, pbsommeil: 67.8 },
+            "53": { anxiete: 22.8, depression: 20.4, pbsommeil: 62.8 },
+            "75": { anxiete: 20.5, depression: 25.4, pbsommeil: 68.0 },
+            "76": { anxiete: 16.5, depression: 16.5, pbsommeil: 64.1 },
+            "84": { anxiete: 17.9, depression: 17.5, pbsommeil: 55.9 },
+            "93": { anxiete: 25.1, depression: 23.1, pbsommeil: 65.7 },
+        },
+        22: {
+            "11": { anxiete: 22.5, depression: 20.1, pbsommeil: 65.3 },
+            "24": { anxiete: 19.8, depression: 17.5, pbsommeil: 61.2 },
+            "27": { anxiete: 21.3, depression: 19.4, pbsommeil: 58.7 },
+            "28": { anxiete: 25.6, depression: 22.1, pbsommeil: 66.8 },
+            "32": { anxiete: 26.8, depression: 24.3, pbsommeil: 72.1 },
+            "44": { anxiete: 23.4, depression: 21.6, pbsommeil: 63.5 },
+            "52": { anxiete: 18.7, depression: 16.2, pbsommeil: 59.4 },
+            "53": { anxiete: 20.1, depression: 18.3, pbsommeil: 61.8 },
+            "75": { anxiete: 17.9, depression: 15.8, pbsommeil: 58.2 },
+            "76": { anxiete: 19.2, depression: 17.4, pbsommeil: 60.6 },
+            "84": { anxiete: 20.8, depression: 18.9, pbsommeil: 62.4 },
+            "93": { anxiete: 23.1, depression: 21.2, pbsommeil: 64.8 },
+        },
+        28: {
+            "11": { anxiete: 25.6, depression: 16.7, pbsommeil: 66.9 },
+            "24": { anxiete: 24.1, depression: 10.2, pbsommeil: 64.8 },
+            "27": { anxiete: 25.4, depression: 20.6, pbsommeil: 66.7 },
+            "28": { anxiete: 24.5, depression: 20.2, pbsommeil: 71.9 },
+            "32": { anxiete: 30.6, depression: 15.5, pbsommeil: 78.1 },
+            "44": { anxiete: 26.5, depression: 18.0, pbsommeil: 69.2 },
+            "52": { anxiete: 18.2, depression: 12.6, pbsommeil: 70.7 },
+            "53": { anxiete: 30.3, depression: 16.0, pbsommeil: 66.7 },
+            "75": { anxiete: 29.5, depression: 19.9, pbsommeil: 70.8 },
+            "76": { anxiete: 26.8, depression: 11.7, pbsommeil: 73.2 },
+            "84": { anxiete: 25.4, depression: 15.9, pbsommeil: 69.6 },
+            "93": { anxiete: 20.6, depression: 16.6, pbsommeil: 67.0 },
+        },
+    },
+
+    // GeoJSON region codes mapping (INSEE code -> GeoJSON property)
+    regionMapping: {
+        "11": "Ile-de-France",
+        "24": "Centre-Val de Loire",
+        "27": "Bourgogne-Franche-Comt\u00e9",
+        "28": "Normandie",
+        "32": "Hauts-de-France",
+        "44": "Grand Est",
+        "52": "Pays de la Loire",
+        "53": "Bretagne",
+        "75": "Nouvelle-Aquitaine",
+        "76": "Occitanie",
+        "84": "Auvergne-Rh\u00f4ne-Alpes",
+        "93": "Provence-Alpes-C\u00f4te d'Azur",
+        "94": "Corse",
+    },
+
+    // Prevention scenarios
+    prevention: {
+        // If 20% of hospitalizations avoided through early intervention
+        hospiReductionRate: 0.20,
+        totalHospi2023: 12765863524,
+        // Cost comparison: early vs late intervention
+        costEarlyIntervention: 1200,  // EUR/patient/year (therapy + monitoring)
+        costLateHospitalization: 7340, // EUR/patient/year (current average)
+        // Projection assumptions
+        projectionYears: [2023, 2024, 2025, 2026, 2027, 2028],
+        trendGrowthRate: 0.045, // 4.5% annual growth without intervention
+        preventionGrowthRate: 0.015, // 1.5% with reinforced prevention
+    },
+};

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sant&eacute; Mentale en France - Dashboard d'Analyse</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-2: #334155;
+            --border: #475569;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #6366f1;
+            --accent-light: #818cf8;
+            --green: #22c55e;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --pink: #ec4899;
+            --cyan: #06b6d4;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #312e81, #1e1b4b);
+            padding: 2rem 1.5rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 2rem;
+        }
+
+        .header-filter {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .header-filter label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        .header-filter select {
+            background: rgba(255,255,255,0.1);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-width: 280px;
+        }
+
+        .header-filter select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .header-top { flex-direction: column; align-items: flex-start; }
+            .header-filter select { min-width: auto; width: 100%; }
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .header .source {
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .kpi-card.purple::before { background: var(--purple); }
+        .kpi-card.blue::before { background: var(--blue); }
+        .kpi-card.amber::before { background: var(--amber); }
+        .kpi-card.red::before { background: var(--red); }
+        .kpi-card.green::before { background: var(--green); }
+        .kpi-card.cyan::before { background: var(--cyan); }
+
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-detail {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .kpi-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            margin-top: 0.35rem;
+        }
+
+        .kpi-trend.up { background: rgba(239,68,68,0.15); color: var(--red); }
+        .kpi-trend.down { background: rgba(34,197,94,0.15); color: var(--green); }
+
+        /* Grid Layout */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+
+        .chart-container.tall {
+            height: 400px;
+        }
+
+        /* Map */
+        #map {
+            height: 420px;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        .leaflet-popup-content-wrapper {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .leaflet-popup-tip { background: var(--surface); }
+
+        /* Section headers */
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .section-header .badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+        .badge-amber { background: rgba(245,158,11,0.15); color: var(--amber); }
+
+        /* Prevention section */
+        .prevention-card {
+            background: linear-gradient(135deg, #1e3a5f, #1e293b);
+            border: 1px solid #2563eb33;
+        }
+
+        .prevention-stat {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .prevention-stat .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--green);
+        }
+
+        .prevention-stat .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .prevention-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .prevention-list li {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .prevention-list li:last-child { border: none; }
+
+        .prevention-list .saving {
+            font-weight: 700;
+            color: var(--green);
+        }
+
+        /* Tooltip-like popover for map */
+        .map-legend {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.75rem;
+            line-height: 1.6;
+        }
+
+        .map-legend .legend-title {
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 12px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .filter-bar select {
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .filter-bar select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        /* Callout */
+        .callout {
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .callout-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+            color: var(--accent-light);
+        }
+
+        .callout p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-inner">
+            <div class="header-top">
+                <div>
+                    <h1>Sant&eacute; Mentale en France</h1>
+                    <p>Analyse des co&ucirc;ts et du potentiel de pr&eacute;vention &mdash; Donn&eacute;es 2021-2023</p>
+                    <div class="source">Sources : Assurance Maladie (CNAM) &bull; Sant&eacute; publique France (CoviPrev) &bull; data.gouv.fr</div>
+                </div>
+                <div class="header-filter">
+                    <label for="filter-category">Cat&eacute;gorie de trouble</label>
+                    <select id="filter-category">
+                        <option value="all">Toutes les maladies psychiatriques</option>
+                        <option value="PSY_TNH">Troubles n&eacute;vrotiques et de l'humeur</option>
+                        <option value="PSY_PSC">Troubles psychotiques</option>
+                        <option value="PSY_ADD">Troubles addictifs</option>
+                        <option value="PSY_ENF">Troubles d&eacute;butant dans l'enfance</option>
+                        <option value="PSY_DME">D&eacute;ficience mentale</option>
+                        <option value="PSY_AUT">Autres troubles psychiatriques</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- KPIs -->
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <!-- Callout -->
+        <div class="callout">
+            <div class="callout-title">Pourquoi la pr&eacute;vention est essentielle</div>
+            <p>Les maladies psychiatriques repr&eacute;sentent le 2e poste de d&eacute;penses de l'Assurance Maladie apr&egrave;s les hospitalisations ponctuelles. Pr&egrave;s de 70% des co&ucirc;ts sont li&eacute;s aux hospitalisations, alors que des interventions pr&eacute;coces (th&eacute;rapies, accompagnement, d&eacute;pistage) pourraient r&eacute;duire significativement les s&eacute;jours hospitaliers.</p>
+        </div>
+
+        <!-- Main charts row -->
+        <div class="section-header">
+            <h2>Co&ucirc;t des soins psychiatriques</h2>
+            <span class="badge badge-amber">2015-2023</span>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-title">&Eacute;volution des d&eacute;penses totales</div>
+                <div class="card-subtitle">D&eacute;penses rembours&eacute;es pour les maladies psychiatriques (milliards &euro;)</div>
+                <div class="chart-container">
+                    <canvas id="chart-evolution"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">R&eacute;partition par type de d&eacute;pense (2023)</div>
+                <div class="card-subtitle">Ventilation des 21,2 Md&euro; de d&eacute;penses rembours&eacute;es</div>
+                <div class="chart-container">
+                    <canvas id="chart-repartition"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-title">Co&ucirc;t par cat&eacute;gorie de trouble (2023)</div>
+                <div class="card-subtitle">D&eacute;penses totales rembours&eacute;es et nombre de patients</div>
+                <div class="chart-container">
+                    <canvas id="chart-categories"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-title">&Eacute;volution du nombre de patients</div>
+                <div class="card-subtitle">Patients pris en charge pour maladies psychiatriques</div>
+                <div class="chart-container">
+                    <canvas id="chart-patients"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Map + CoviPrev section -->
+        <div class="section-header">
+            <h2>Pr&eacute;valence par r&eacute;gion</h2>
+            <span class="badge badge-amber">CoviPrev 2020-2021</span>
+        </div>
+
+        <div class="filter-bar">
+            <select id="filter-indicator">
+                <option value="anxiete">Anxi&eacute;t&eacute;</option>
+                <option value="depression">D&eacute;pression</option>
+                <option value="pbsommeil">Probl&egrave;mes de sommeil</option>
+            </select>
+        </div>
+
+        <div class="grid-2">
+            <div class="card">
+                <div id="map"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">&Eacute;volution nationale par vague d'enqu&ecirc;te</div>
+                <div class="card-subtitle">Taux (%) d'anxi&eacute;t&eacute;, d&eacute;pression et probl&egrave;mes de sommeil</div>
+                <div class="chart-container tall">
+                    <canvas id="chart-coviprev"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prevention Section -->
+        <div class="section-header">
+            <h2>Potentiel de pr&eacute;vention</h2>
+            <span class="badge badge-green">Analyse prospective</span>
+        </div>
+
+        <div class="grid-3">
+            <div class="card prevention-card">
+                <div class="card-title">R&eacute;duction des hospitalisations</div>
+                <div class="card-subtitle">Si 20% des hospitalisations &eacute;taient &eacute;vit&eacute;es par la pr&eacute;vention</div>
+                <div class="prevention-stat">
+                    <span class="value" id="prev-hospi-saving">-</span>
+                    <span class="label">d'&eacute;conomies/an</span>
+                </div>
+                <ul class="prevention-list" id="prev-hospi-list"></ul>
+            </div>
+            <div class="card prevention-card">
+                <div class="card-title">D&eacute;pistage pr&eacute;coce</div>
+                <div class="card-subtitle">Co&ucirc;t patient d&eacute;pist&eacute; t&ocirc;t vs. pris en charge tard</div>
+                <div class="chart-container" style="height:250px;">
+                    <canvas id="chart-prevention"></canvas>
+                </div>
+            </div>
+            <div class="card prevention-card">
+                <div class="card-title">Leviers d'action</div>
+                <div class="card-subtitle">Mesures &agrave; fort impact selon la litt&eacute;rature</div>
+                <ul class="prevention-list" id="levers-list"></ul>
+            </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div class="card-title">Projection : co&ucirc;t avec et sans pr&eacute;vention renforc&eacute;e</div>
+            <div class="card-subtitle">Sc&eacute;nario de r&eacute;duction progressive des hospitalisations par d&eacute;pistage et accompagnement pr&eacute;coce</div>
+            <div class="chart-container">
+                <canvas id="chart-projection"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Dashboard r&eacute;alis&eacute; avec Chart.js, Leaflet &bull; Donn&eacute;es : data.gouv.fr (CNAM, Sant&eacute; publique France) &bull; Analyse illustrative, non prescriptive
+    </div>
+
+    <script src="js/data.js?v=3"></script>
+    <script src="js/app.js?v=3"></script>
+</body>
+</html>
